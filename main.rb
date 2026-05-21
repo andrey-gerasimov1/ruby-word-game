@@ -1,10 +1,7 @@
-DICTIONARY = %w[able belt bolt cast cash knot note near over salt wind].freeze
-MAX_TURNS   = 5
-WORD_LENGTH = DICTIONARY.first.length
+# main.rb
 
-HINT_CORRECT = "1"
-HINT_PRESENT = "0"
-HINT_ABSENT  = "-"
+DICTIONARY = %w[able belt bolt cast cash knot note near over salt wind].freeze
+MAX_TURNS = 5
 
 def pick_word
   DICTIONARY.sample
@@ -16,32 +13,31 @@ end
 
 def hint(target, guess)
   guess.chars.each_with_index.map do |char, i|
-    case
-    when char == target[i]     then HINT_CORRECT
-    when target.include?(char) then HINT_PRESENT
-    else                            HINT_ABSENT
+    if char == target[i]
+      "1"
+    elsif target.include?(char)
+      "0"
+    else
+      "-"
     end
   end.join
 end
 
-def read_guess(turns_left)
-  loop do
-    guess = gets.chomp.downcase
-    return guess if valid_guess?(guess)
-    puts "Not a valid dictionary word, try again (turns remaining: #{turns_left}):"
-  end
-end
-
 def play
-  target     = pick_word
+  target = pick_word
   turns_left = MAX_TURNS
 
-  puts "Welcome to Word Guess! You have #{MAX_TURNS} turns to guess the #{WORD_LENGTH}-letter word."
-  puts "Hints: #{HINT_CORRECT}=right spot, #{HINT_PRESENT}=wrong spot, #{HINT_ABSENT}=not in word."
-  print "\nEnter your first guess: "
+  puts "Welcome to Word Guess! You have #{MAX_TURNS} turns to guess the word."
+  puts "The word is 4 letters long. Hints: 1=right spot, 0=wrong spot, -=not in word."
+  print "\nPlease enter your first guess: "
 
   loop do
-    guess = read_guess(turns_left)
+    guess = $stdin.gets.chomp.downcase
+
+    if guess.empty? || !valid_guess?(guess)
+      puts "Not a valid dictionary word, try again (turns remaining: #{turns_left}):"
+      next
+    end
 
     if guess == target
       puts "You got it! Amazing!"
@@ -52,7 +48,7 @@ def play
     puts "Hint: #{hint(target, guess)}"
 
     if turns_left.zero?
-      puts "You're out of turns! The word was \"#{target}\"."
+      puts "You're out of turns, game over! The word was \"#{target}\"."
       return
     end
 

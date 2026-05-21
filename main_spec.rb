@@ -1,3 +1,5 @@
+# spec/main_spec.rb
+
 require "stringio"
 require_relative "main"
 
@@ -70,18 +72,23 @@ RSpec.describe "Word Guess" do
     # Replace $stdin and capture $stdout around a play() call.
     def simulate(target, inputs)
       allow(self).to receive(:pick_word).and_return(target)
+
       fake_in = StringIO.new(inputs.join("\n") + "\n")
       captured = StringIO.new
+
       old_stdin  = $stdin
       old_stdout = $stdout
+
       $stdin  = fake_in
       $stdout = captured
+
       begin
         play
       ensure
         $stdin  = old_stdin
         $stdout = old_stdout
       end
+
       captured.string
     end
 
@@ -93,12 +100,14 @@ RSpec.describe "Word Guess" do
     it "ends the game after MAX_TURNS wrong guesses" do
       wrong_words = (DICTIONARY - ["cast"]).first(MAX_TURNS)
       output = simulate("cast", wrong_words)
+
       expect(output).to include("You're out of turns, game over!")
     end
 
     it "reveals the target word in the game-over message" do
       wrong_words = (DICTIONARY - ["cast"]).first(MAX_TURNS)
       output = simulate("cast", wrong_words)
+
       expect(output).to include('"cast"')
     end
 
@@ -115,19 +124,24 @@ RSpec.describe "Word Guess" do
     it "shows remaining turns after a wrong guess" do
       wrong = (DICTIONARY - ["cast"]).first
       output = simulate("cast", [wrong, "cast"])
+
       expect(output).to match(/#{MAX_TURNS - 1} turn/)
     end
 
     it "displays a hint after each wrong guess" do
       wrong = (DICTIONARY - ["cast"]).first
       expected_hint = hint("cast", wrong)
+
       output = simulate("cast", [wrong, "cast"])
+
       expect(output).to include("Hint: #{expected_hint}")
     end
 
     it "accepts the correct word on the last turn" do
       wrong_words = (DICTIONARY - ["cast"]).first(MAX_TURNS - 1) + ["cast"]
+
       output = simulate("cast", wrong_words)
+
       expect(output).to include("You got it! Amazing!")
     end
   end
